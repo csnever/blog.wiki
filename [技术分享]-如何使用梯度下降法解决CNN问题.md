@@ -242,9 +242,9 @@ $`b_2^{(k+1)} = b_2^{(k)}-α \frac{\partial E}{\partial b_2}`$<br>
 $`w_1^{(k+1)} = w_1^{(k)}-α \frac{\partial E}{\partial w_1}`$<br>
 $`b_1^{(k+1)} = b_1^{(k)}-α \frac{\partial E}{\partial b_1}`$<br>
 至此，我们已经完整的推理了一个**单X输入**的3层神经网络的整体模型求解过程。<br>
-### 4.2.5 扩展X为矩阵, Y1为5个神经元的BP神经网络后的表达式
-如果把输入**X**扩展成4*4的矩阵后, 第一层 **X->Y1** 的计算表达式为:<br>
-$`Y1(x)=\vec{w_1}*\vec{x}+\vec{b_1} `$<br>
+### 4.2.5 扩展X为矩阵, Y1为5个神经元的BP神经网络后的表达式<br>
+如果把输入X扩展成4*4的矩阵后, 第一层 **X->Y1** 的计算表达式为:<br>
+$`Y1(x)=\vec{w_1}*\vec{x}+\vec{b_1}`$ <br>
 $`\vec{x}=\begin{bmatrix}
 x_{1} & x_{2} & x_{3} & x_{4}\\
 x_{5} & x_{6} & x_{7} & x_{8}\\
@@ -261,17 +261,17 @@ w_{1-16} & w_{2-16} & w_{3-16} & w_{4-16} & w_{5-16} \\
 \end{bmatrix} + 
 \begin{bmatrix}
 b1_1 & b1_2 & b1_3 & b1_4 & b1_5
-\end{bmatrix}`$<br>
-$`\vec{Y1}= 
+\end{bmatrix} `$ <br>
+$` \vec{Y1}= 
 \begin{bmatrix}
 b1_1+x_1 \cdot w_{11} + x_2 \cdot w_{12} + \cdot \cdot \cdot x_2 \cdot w_{1-16} \\
 b1_2+x_1 \cdot w_{21} + x_2 \cdot w_{22} + \cdot \cdot \cdot x_2 \cdot w_{2-16} \\
 b3_2+x_1 \cdot w_{31} + x_2 \cdot w_{32} + \cdot \cdot \cdot x_2 \cdot w_{3-16} \\
 b4_2+x_1 \cdot w_{41} + x_2 \cdot w_{42} + \cdot \cdot \cdot x_2 \cdot w_{4-16} \\
 b5_2+x_1 \cdot w_{51} + x_2 \cdot w_{52} + \cdot \cdot \cdot x_2 \cdot w_{5-16} \\
-\end{bmatrix}`$<br>
-而针对**w1**=[**w11, w12, w13, w14, w15**]向量化的梯度下降计算公式$`\vec{w_1}^{(k+1)} = \vec{w_1}^{(k)}-α \frac{\partial E}{\partial w_1}`$展开为<br>
-$`\begin{bmatrix}
+\end{bmatrix} `$ <br>
+而针对**w1=[w11, w12, w13, w14, w15]**向量化的梯度下降计算公式$`\vec{w_1}^{(k+1)} = \vec{w_1}^{(k)}-α \frac{\partial E}{\partial w_1}`$展开为<br>
+$` \begin{bmatrix}
 w_{11} & w_{12} \cdot \cdot \cdot
 w_{1-16} \\
 w_{21} & w_{22} \cdot \cdot \cdot
@@ -317,6 +317,5 @@ w_{5-16} \\
 \frac{\partial E}{\partial w_{52}}
 \cdot \cdot \cdot
 \frac{\partial E}{\partial w_{5-16}} \\
-\end{bmatrix}
-`$<br>
+\end{bmatrix}`$ <br>
 向量**w1** 一共是 4*4*5=80个需要进行梯度下降的参数。 其他层的参数就不展开了.<br>
