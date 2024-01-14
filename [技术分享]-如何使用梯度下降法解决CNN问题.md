@@ -75,7 +75,7 @@ $`f(x)=a_0 + a_1x_1 + a_2x_2 + …… a_mx_m =\sum\limits_{j=0}^ma_jx_j, ( x_0=1
 则迭代函数为<br>
 $`a_j^{(k+1)} = a_j^{(k)}-α \frac{\partial}{\partial a_0} Loss = a_j^{(k)}-α\sum\limits_{i=1}^N (\sum\limits_{j=0}^ma_j^kx_j^i  - y_i)x_j^i`$<br>
 ### 2.2.4 梯度下降法的Python伪代码
-```
+``` Python
 # 初始化参数, 这里为矩阵数组
 theta = initial_theta
 
@@ -137,9 +137,9 @@ for i in range(max_iterations):
     previous_loss = loss
 ```
 ### 2.2.5 梯度下降法优化方案
-详见：https://blog.csdn.net/weixin_44388679/article/details/102688964
-![image](https://github.com/csnever/blog/assets/6031989/c60abf09-b7c0-443f-a09b-529d1bc106b4)
-![image](https://github.com/csnever/blog/assets/6031989/65845039-a10d-4784-90c5-2beb69711478)
+详见：https://blog.csdn.net/weixin_44388679/article/details/102688964<br>
+![image](https://github.com/csnever/blog/assets/6031989/c60abf09-b7c0-443f-a09b-529d1bc106b4) <br>
+![image](https://github.com/csnever/blog/assets/6031989/65845039-a10d-4784-90c5-2beb69711478) 
 # 3. CNN介绍
 ## 3.1 什么是卷积(Convolution)
 [简易说明] 针对信号的一个叠加计算，使得输出的结果更加平整和容易理解，最早是用来对雷达波进行噪声过滤。在图形图像处理中，使用离散卷积计算叠加使得生成一个新的图片。离散卷积的计算公式如下: <br>
@@ -318,3 +318,101 @@ w_{5-16} \\
 \frac{\partial E}{\partial w_{5-16}} \\
 \end{bmatrix}`$ <br>
 向量w1一共是 4*4*5=80个需要进行梯度下降的参数。 其他层的参数就不展开了.<br>
+## 4.3 梯度下降法如何计算卷积
+根据 **3.1 章节**可知 离散卷积的数学表达式为<br>
+$`y[n]=\sum\limits_{i=0}^nP_i*Conv(n) =\sum\limits_{i=0}^n[P_i*Conv(i)]`$ <br>
+具体把**P**展开成像素矩阵, **Conv**展开成卷积核矩阵后，数学表达式进一步为 <br>
+![image](https://github.com/csnever/blog/assets/6031989/f2c6feaf-ef66-4a11-9dc9-0311e4226e43) <br>
+计算过程是一个滑动窗口, 其中 第一个3*3 的像素xij 与 卷积核向量K 点积计算，然后加上偏执值向量B <br>
+![image](https://github.com/csnever/blog/assets/6031989/80a641a9-dd3d-46e7-aa8f-b79a6498f365) <br>
+从线性代数的计算过程来看，其是不是与** 4.2.5** 的 **[Y1] **神经元向量表达式类似。 <br>
+虽然卷积计算和神经网络全连接计算目标不一样，但是从梯度下降和反向传播的数学推理公式来看是一模一样的。所以抽象的表达式 f(x)=wx+b 可以完全cover如下4个计算过程:<br>
+1. 神经元的推理计算。 <br>
+2. 卷积窗口的特征提取计算。<br>
+3. 池化卷积窗口的降维计算。<br>
+4. 激活函数的计算。<br>
+其实还有其他的业务含义，例如Yolo3针对连续视频中的多目标分类结果，都可以融入梯度下降法解决 抽象的表达式 f(x)=wx+b 线性代数和离散微分计算框架中。<br>
+# 5. VGG16模型介绍
+## 5.1 VGG16神经网络层次说明
+![image](https://github.com/csnever/blog/assets/6031989/80eb1268-8832-40fb-a485-3044fca1d8c2)<br>
+- 输入图片格式要求为244*244 的 RGB 3通道图片<br>
+- 13个卷积层，用conv3-xxx表示；<br>
+- 5个池化层，用maxpool表示；<br>
+- 3个全连接层，用FC-xxx表示。<br>
+由于VGG16模型中只有13个卷积层和3个全连接层能产生权重参数，故VGG16的16来自于13+3。 <br>
+下图为VGGNet模型有A-E五种结构网络<br>
+![image](https://github.com/csnever/blog/assets/6031989/107d04e0-2ecf-4930-9596-4126fe3acaa6)
+## 4.2 每层网络的入参出参详解，以及计算规模评估
+### 4.2.1 基础知识
+- 卷积核输出结果矩阵Size计算公式: <br>
+- 卷积核输出结果矩阵Size计算公式: <br>
+$`Output= \frac{Input - KernelSize + 2\cdot Padding}{Step}`$ + 1 其中 Input为输入矩阵的长宽, KernelSize为卷积核的长宽，<br>
+- 感受野: Receptive Field, 也就是 Kernel Size, 表达了卷积窗口针对输入矩阵的感知区域大小。<br>
+- Padding: <br>
+  - Valid: 不填充像素(Padding=0)，直接进行卷积计算，会导致图像最终缩小。<br>
+  - Same: 在图像外圈填充一圈值为0的像素, 保障图像的边缘边框像素能被卷积核捕捉到。<br>
+### 4.2.1 从Input到 Conv1 的计算过程详解:
+- 输入图像尺寸: 224 * 224 * 3 <br>
+- 卷积尺寸: [3*3 *3], Padding=1, Step=1 则输出目标矩阵Output1 大小为依然为224 * 224, 计算公式如下<br>
+$`W_{out}=\frac{W_{input} - W_{kernelSize} + 2\cdot Padding}{Step}+1=\frac{224 - 3 + 2 * 1} {1} + 1 = 224`$<br>
+$`H_{out}=\frac{H_{input} - H_{kernelSize} + 2\cdot Padding}{Step}+1=\frac{224 - 3 + 2 * 1} {1} + 1 = 224`$<br>
+- 单次神经元进行卷积的计算参数向量w为 3*3 *3 = 27个, 局部参数b为1个. 根据公式  f(x)=wx+b 成矩阵形式如下:
+$`f(\vec{x})=\begin{bmatrix}
+x_{1} & x_{2} & \cdot \cdot \cdot x_{27}
+\end{bmatrix} \cdot 
+\begin{bmatrix}
+w_{1} & w_{2} & & \cdot \cdot \cdot w_{27}
+\end{bmatrix} + b1`$ <br>
+- 整体输出结果个数为 224 * 224 = 50176, 因此参数向量 W=50176 * 27 = 1354752 个。 局部参数b = 27 * 64 = 50176 个 <br>
+- Conv1输出层深度为64, 表达卷积核 [3*3*3] 有64种变形种类，每一种都要进行一次上述矩阵的权重计算，因此第一层整体训练的参数向量 W= 1354752 * 64 = 86704128 个.  局部参数 b=50176 个 * 64 = 3211264个 <br>
+所以最终输出 224 * 224 * 64 个神经元，需要进行梯度下降求解的参数数量为  86704128 个w + 3211264 个b1 <br>
+### 4.2.2 从Conv1到 Conv2 的计算过程详解:
+- 输入矩阵尺寸: 224 * 224 * 64 <br>
+- 卷积尺寸: [3*3 *64], Padding=1, Step=1 则输出目标矩阵Output1 大小为依然为224 * 224 <br>
+- 单次神经元进行卷积的计算参数向量w为 3*3 *64 = 576个, 局部参数b为1个 <br>
+- 整体输出结果个数为224 * 224 = 50176, 参数向量 W = 50176 * 576= 28901376个; b=576个 <br>
+- Conv2 深度为64,  卷积核 [3*3 *64] 有64个变种，每一个都需要进行一次上述权重计算，因此最终参数量为W=28901376 * 64 = 18.4亿个, b=576*64=36864个 <br>
+4.3 使用Keras 语法搭建 VGG16 模型
+```Python
+ # Block 1
+    x = Conv2D(64, (3, 3), activation='relu', padding='same', name='block1_conv1')(img_input)
+    x = Conv2D(64, (3, 3), activation='relu', padding='same', name='block1_conv2')(x)
+    x = MaxPooling2D((2, 2), strides=(2, 2), name='block1_pool')(x)
+
+    # Block 2
+    x = Conv2D(128, (3, 3), activation='relu', padding='same', name='block2_conv1')(x)
+    x = Conv2D(128, (3, 3), activation='relu', padding='same', name='block2_conv2')(x)
+    x = MaxPooling2D((2, 2), strides=(2, 2), name='block2_pool')(x)
+
+    # Block 3
+    x = Conv2D(256, (3, 3), activation='relu', padding='same', name='block3_conv1')(x)
+    x = Conv2D(256, (3, 3), activation='relu', padding='same', name='block3_conv2')(x)
+    x = Conv2D(256, (3, 3), activation='relu', padding='same', name='block3_conv3')(x)
+    x = MaxPooling2D((2, 2), strides=(2, 2), name='block3_pool')(x)
+
+    # Block 4
+    x = Conv2D(512, (3, 3), activation='relu', padding='same', name='block4_conv1')(x)
+    x = Conv2D(512, (3, 3), activation='relu', padding='same', name='block4_conv2')(x)
+    x = Conv2D(512, (3, 3), activation='relu', padding='same', name='block4_conv3')(x)
+    x = MaxPooling2D((2, 2), strides=(2, 2), name='block4_pool')(x)
+
+    # Block 5
+    x = Conv2D(512, (3, 3), activation='relu', padding='same', name='block5_conv1')(x)
+    x = Conv2D(512, (3, 3), activation='relu', padding='same', name='block5_conv2')(x)
+    x = Conv2D(512, (3, 3), activation='relu', padding='same', name='block5_conv3')(x)
+    x = MaxPooling2D((2, 2), strides=(2, 2), name='block5_pool')(x)
+
+    #
+    if include_top:
+        # 分类 block
+        x = Flatten(name='flatten')(x)
+        x = Dense(4096, activation='relu', name='fc1')(x)
+        x = Dense(4096, activation='relu', name='fc2')(x)
+        x = Dense(classes, activation='softmax', name='predictions')(x)
+    else:
+        # 当 include_top为False时，设置pooling
+        if pooling == 'avg':
+            x = GlobalAveragePooling2D()(x)
+        elif pooling == 'max':
+            x = GlobalMaxPooling2D()(x)
+```
