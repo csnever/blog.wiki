@@ -416,3 +416,114 @@ w_{1} & w_{2} & & \cdot \cdot \cdot w_{27}
         elif pooling == 'max':
             x = GlobalMaxPooling2D()(x)
 ```
+# 6. 简单的宠物识别功能演示
+## 6.1 安装环境 
+Anaconda 环境安装教程: https://blog.csdn.net/wejack/article/details/129414755
+PIP安装: tensorflow, PIL, matplotlib
+## 6.2 用inceptionV3 进行重新训练
+训练代码 && 训练集 <br>
+
+![image](https://github.com/csnever/blog/assets/6031989/1c237c55-35cb-4eec-b537-3b3df317963b) <br>
+![image](https://github.com/csnever/blog/assets/6031989/4cdb8225-aad2-4d92-890d-167577b483f8) <br>
+训练命令
+``` Shell
+python3 /Users/caisheng/code/tensorflow/tensorflow/examples/image_retraining/retrain.py --bottleneck_dir bottleneck --how_many_training_steps 200 --model_dir /Users/caisheng/code/pythonLearn/models/inception_model --output_graph output/graph.pb --output_labels output/labels.txt --image_dir  images/
+pause
+```
+**识别模块代码(tensorflow) 和 测试集** <br>
+```Python
+import tensorflow as tf
+import os
+import numpy as np
+from PIL import Image
+import matplotlib.pyplot as plt
+
+## 测试集目录
+input_path = "../test_sets/pets/"
+
+## 模型路径
+model_path = "../models/pets_model/"
+model_file_name = model_path + "graph.pb"
+label_file_name = model_path + "labels.txt"
+label_chinese_name = model_path + "chinese.txt"
+
+## 读取标签集合
+uid_to_english = {}
+labels = tf.io.gfile.GFile(label_file_name).readlines()
+for uid, line in enumerate(labels):
+    ##去掉换行符
+    line = line.strip('\n')
+    uid_to_english[uid] = line
+
+##标签中文名
+english_to_chinese = {}
+chineseNames = tf.io.gfile.GFile(label_chinese_name).readlines()
+for line in chineseNames:
+    ##去掉换行符
+    name_pair = line.strip('\n').split(',')
+    english_to_chinese[name_pair[0]] = name_pair[1]
+
+def id_to_string(node_id):
+    if node_id not in uid_to_english:
+        return ''
+
+    english = uid_to_english[node_id]
+    if english not in english_to_chinese:
+        return english
+    if not english_to_chinese[english].strip():
+        return english
+    return  english_to_chinese[english]
+
+## 加载一个图存储自己训练好的宠物模型
+with tf.io.gfile.GFile(model_file_name, 'rb') as f:
+    graph_def = tf.compat.v1.GraphDef()
+    graph_def.ParseFromString(f.read())
+    tf.import_graph_def(graph_def, name = '')
+
+
+## 识别宠物图像
+with tf.compat.v1.Session() as sess:
+    softmax_tensor = sess.graph.get_tensor_by_name('final_result:0')
+    # 遍历图片目录
+    for root, dirs, files in os.walk(input_path):
+        for file in files:
+            file_name, file_extend = os.path.splitext(file)
+            if not file_extend == ".jpg":
+                continue
+
+            full_img_path = input_path + file
+            ## 载入图片
+            image_data = tf.io.gfile.GFile(full_img_path, 'rb').read()
+            predictions = sess.run(softmax_tensor, {'DecodeJpeg/contents:0' : image_data})  ## 传入jpg格式的 图像tensor
+            predictions = np.squeeze(predictions)  ## 结果转换为1维度数据
+
+            ##打印数据
+            print(full_img_path + " 可能是:")
+            ## top3分类
+            top_3 = predictions.argsort()[-3:][::-1]
+            for node_id in top_3:
+                human_string = id_to_string(node_id)
+                #获取该分类的置信度
+                score = predictions[node_id]
+                print('%s (score = %.5f),' % (human_string, score))
+            print("____________________________________\n")
+
+            ## 显示图片
+            img = Image.open(full_img_path)
+            plt.imshow(img)
+            plt.axis('off')
+            plt.show()
+```
+## 6.3 识别效果
+![image](https://github.com/csnever/blog/assets/6031989/41d53524-dff1-4541-b8fd-d3a97863b075) <br>
+![image](https://github.com/csnever/blog/assets/6031989/5647139b-7027-4911-908e-0d3c1b5be22f) <br>
+![image](https://github.com/csnever/blog/assets/6031989/da25cad4-d02c-4744-ad04-163a41248cd1) <br>
+![image](https://github.com/csnever/blog/assets/6031989/bbcc0fe2-95ee-4713-92cf-24616d0f2845) <br>
+![image](https://github.com/csnever/blog/assets/6031989/c1d9f031-b2b9-498c-a121-c4ba1f7cbdb3) <br>
+![image](https://github.com/csnever/blog/assets/6031989/4b5c692b-b0b8-41ba-94df-850dc4e5d1c3) <br>
+
+
+
+![image](https://github.com/csnever/blog/assets/6031989/a67f7435-d8f2-44a2-9d1e-7b6a308f6851)
+
+
