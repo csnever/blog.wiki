@@ -19,7 +19,196 @@
 # 2. 梯度下降介绍
 ## 2.1 背景知识
 ### 2.1.1 梯度
-首先 梯度是一个向量，包含了函数在每个方向上的偏导数，用于表示函数在多个维度上的变化率和方向. 
-在三维[直角坐标系](https://zh.wikipedia.org/wiki/%E7%9B%B4%E8%A7%92%E5%9D%90%E6%A0%87%E7%B3%BB)中的梯度函数展开公式为$$grad (f)=\nabla f(x,y,z)=\frac{\partial}{\partial x}\vec{x} + \frac{\partial}{\partial y}\vec{y} + \frac{\partial}{\partial z}\vec{z}$$ 其中 
-$$\vec{x},\vec{y},\vec{z}$$ 分别为平面直角坐标系中的单位方向向量。
-下图为一个曲面在直角坐标系中，各个整数坐标的梯度方向。假设最底端是我们想去的地方，那么需要在各个坐标的位置上不断的向梯度的反方向移动一小段距离△即可，注意每次移动都需要调整方向。这样即可把目标“如何达到最底端” 拆解成为一个可执行的数学公式。
+首先 梯度是一个向量，包含了函数在每个方向上的偏导数，用于表示函数在多个维度上的变化率和方向. <br>
+在三维[直角坐标系](https://zh.wikipedia.org/wiki/%E7%9B%B4%E8%A7%92%E5%9D%90%E6%A0%87%E7%B3%BB)中的梯度函数展开公式为<br>
+$`grad (f)=\nabla f(x,y,z)=\frac{\partial}{\partial x}\vec{x} + \frac{\partial}{\partial y}\vec{y} + \frac{\partial}{\partial z}\vec{z}`$ <br>
+其中 $`\vec{x},\vec{y},\vec{z}`$ 分别为平面直角坐标系中的单位方向向量。<br>
+下图为一个曲面在直角坐标系中，各个整数坐标的梯度方向。假设最底端是我们想去的地方，那么需要在各个坐标的位置上不断的向**梯度的反方向**移动一小段距离△即可，注意每次移动都需要调整方向。这样即可把目标“如何达到最底端” 拆解成为一个可执行的数学公式。<br>
+![image](https://github.com/csnever/blog/assets/6031989/fc4186a8-8307-4480-8ac1-25611f7396f0)
+### 2.1.2 解空间介绍
+其次 我们将问题简化成为**2维平面直角坐标系**，提出一个泛化的问题: 如何模拟一个函数，它有有限的输入样本和结果？这个问题目前来看是正向不可解的，就连高中数学的不定方程组还必须增加几个特定的条件：线性连续性，次方的数(一次，二次 )，问题的空间局限性(明确是直线在有限的角度中切割圆形/椭圆形/三角形/正弦余弦函数等)，结果是一个解空间。当问题脱离这些局限性后，就变成无固定数学公式可以套用的问题，而这类问题往往就是现实中最常见预测类问题。可以通过微分逼近的方式，在有限的样本中不断纠正模型的正确性，模拟出来问题的解空间，从而实现预测性。<br>
+<font color='red'>假设一个问题：红色的点为房屋售价和面积的分布，如何拟合这个解空间？</font><br>
+**直线拟合样本分布**<br>
+![image](https://github.com/csnever/blog/assets/6031989/4b6c2fce-2816-4086-a3ba-96644aa0e479)
+**曲线拟合样本分布**<br>
+![image](https://github.com/csnever/blog/assets/6031989/b56359f7-4112-4b89-803b-fa81059c3e80)
+## 2.2 梯度下降法介绍
+### 2.2.1 简化问题为数学定义
+假设样本空间定义为<br>
+$`\vec{sample}=\sum\limits_{i=1}^N (x_i , y_i) `$<br>
+假设解空间为线性函数(简化为只有一个变量x)<br>
+$`f(x)=a_0 + a_1x`$<br>
+**如何求解上述房价的拟合函数F(x,y)？**
+### 2.2.2 损失函数
+损失函数有很多种，[详见这里](https://zhuanlan.zhihu.com/p/58883095)和[这里](https://cloud.tencent.com/developer/article/1950150), 分别对应不同类型的问题规模：<br>
+1. 0-1损失函数(zero-one loss)<br>
+2. 绝对值损失函数<br>
+3. log对数损失函数<br>
+4. 平方损失函数 & 均方差损失<br>
+5. 指数损失函数（exponential loss）<br>
+6.  Hinge 损失函数<br>
+7. 感知损失(perceptron loss)函数<br>
+8. 交叉熵损失函数 (Cross-entropy loss function)<br>
+这里因为预先假设了问题解空间为**线性空间**，所以采用**均方差损失函数**<br>
+$`Loss=\frac{1}{2}\sum\limits_{i=1}^N (f(x_i) - y_i)^2`$<br>
+通过样本迭代计算出min Loss的过程.<br>
+### 2.2.3 梯度下降求解过程
+上述损失函数的几何特性以为极限在下，向上开口的曲线，只需要计算曲线底部的**Loss**函数对应的**f(x)**表达式就可以得到目前为止最优的**Loss**函数。<br>
+![image](https://github.com/csnever/blog/assets/6031989/bec8c236-2028-4e65-bdce-4708835e995e)
+整个过程需要选择一个初始位置，不断的通过微分迭代调整下降的方向，直到达到这个“最底部”。整个过程类最直接的方式是沿着梯度反方向逐步向下尝试，类似于下山，俗称梯度下降法。<br>
+![image](https://github.com/csnever/blog/assets/6031989/03ad536a-da3e-46a0-b668-a4efe71d50b0)
+**计算过程如下:**
+1. 针对Loss进行梯度计算<br>
+$`\nabla Loss = 2*\frac{1}{2}\sum\limits_{i=1}^N d(f(x_i) - y_i)$$ 其中i为样本编号, N为样本空间<br>
+2. 展开 Loss针对三个模型变量 a0, a1的偏导数:<br>
+  因为$`f(x)=a_0 + a_1x`$<br>
+  所以Loss的梯度可以展开为分别针对a0和a1的梯度公式:<br>
+  $`\frac{\partial}{\partial a_0} Loss = \sum\limits_{i=1}^N (f(x_i) - y_i)\frac{\partial f(x_i)}{\partial a_0}= \sum\limits_{i=1}^N (f(x_i) - y_i)`$ <br>
+  $$\frac{\partial}{\partial a_1} Loss = \sum\limits_{i=1}^N (f(x_i) - y_i)\frac{\partial f(x_i)}{\partial a_1}= \sum\limits_{i=1}^N (f(x_i) - y_i)x_i`$ <br>
+3. 引入迭代次数k, 每一次迭代a0, a1都会向着梯度的反方向前进一小步α<br>
+$`a_0^{(k+1)} = a_0^{(k)}-α \frac{\partial}{\partial a_0} Loss =  a_0^{(k)}-α\sum\limits_{i=1}^N (f(x_i) - y_i) = a_0^{(k)}-α\sum\limits_{i=1}^N (a_0^k + a_1^k x_i - y_i)`$<br>
+$`a_1^{(k+1)} = a_1^{(k)}-α \frac{\partial}{\partial a_0} Loss =  a_0^{(k)}-α\sum\limits_{i=1}^N (f(x_i) - y_i)x_i= a_0^{(k)}-α\sum\limits_{i=1}^N (a_0^k + a_1^k x_i - y_i)x_i`$<br>
+4. 初始化 a0=1, a1=1, 然后进行k=100的上述计算，直到如下条件收敛条件出现，否则算作收敛失败
+$`\lim{a_i(k+1)-a_i(k)}\preccurlyeq \phi `$<br>
+扩展为多变量时<br>
+$`f(x)=a_0 + a_1x_1 + a_2x_2 + …… a_mx_m =\sum\limits_{j=0}^ma_jx_j, ( x_0=1)`$<br>
+则迭代函数为<br>
+$`a_j^{(k+1)} = a_j^{(k)}-α \frac{\partial}{\partial a_0} Loss = a_j^{(k)}-α\sum\limits_{i=1}^N (\sum\limits_{j=0}^ma_j^kx_j^i  - y_i)x_j^i`$<br>
+### 2.2.4 梯度下降法的Python伪代码
+```
+# 初始化参数, 这里为矩阵数组
+theta = initial_theta
+
+# 设置学习率和迭代次数
+learning_rate = 0.01
+max_iterations = 1000
+
+# 设置提前收敛条件
+tolerance = 0.0001
+
+# Define a function to make predictions
+def train(theta, features):
+    # Initialize the predicted value
+    predicted_value = 0
+    
+    # Calculate the predicted value as a weighted sum of features
+    for i in range(len(theta)):
+        predicted_value += theta[i] * features[i]
+    
+    return predicted_value
+·
+def calculate_loss_gradient(theta, data, labels):
+    num_samples = len(data)
+    num_features = len(theta)
+    loss = 0
+    
+    # Initialize an array to store the gradient for each parameter
+    gradient = [0] * num_features
+    
+    for i in range(num_samples):
+        train_value = train(theta, data[i])  # Predicted value using the current theta
+        error = train_value - labels[i]  # Error for the current sample
+        loss += error**2  # Add squared error to the loss
+        # Update the gradient for each parameter (feature)
+        for j in range(num_features):
+            gradient[j] += error * data[i][j]
+    
+    loss /= (2 * num_samples)  # Calculate the MSE loss
+    
+    for j in range(num_features):
+        gradient[j] /= num_samples
+    
+    return gradient, loss
+
+
+# 迭代优化过程
+for i in range(max_iterations):
+    # 计算梯度 和 损失函数
+    gradient, loss = calculate_loss_gradient(theta)
+    
+    # 更新参数
+    theta = theta - learning_rate * gradient
+    
+    # 检查是否达到提前收敛条件
+    if abs(previous_loss - loss) < tolerance:
+        break
+
+    # 更新前一次的损失值
+    previous_loss = loss
+```
+### 2.2.5 梯度下降法优化方案
+详见：https://blog.csdn.net/weixin_44388679/article/details/102688964
+![image](https://github.com/csnever/blog/assets/6031989/c60abf09-b7c0-443f-a09b-529d1bc106b4)
+![image](https://github.com/csnever/blog/assets/6031989/65845039-a10d-4784-90c5-2beb69711478)
+# 3. CNN介绍
+## 3.1 什么是卷积(Convolution)
+[简易说明] 针对信号的一个叠加计算，使得输出的结果更加平整和容易理解，最早是用来对雷达波进行噪声过滤。在图形图像处理中，使用离散卷积计算叠加使得生成一个新的图片。离散卷积的计算公式如下: <br>
+$`y[n]=\sum\limits_{i=0}^nP_i*Conv(n) =\sum\limits_{i=0}^n[P_i*Conv(i)]`$ 其中 Conv(n) 为卷积核, P为像素pixel, P(i)为第i个像素, Conv(i)为卷积核的第i个元素.
+**卷积计算的过程展示**
+![image](https://github.com/csnever/blog/assets/6031989/ec6b5ca7-bad9-4515-86c6-3d80fe69a6ad)
+### 3.1.1 常见的卷积核 以及 滤波后的效果 介绍
+1. **均值滤波器 **& **高斯滤波器** -> 消除图像噪声点
+![image](https://github.com/csnever/blog/assets/6031989/80634264-7f34-44e3-84c4-afa37e1ff7b4)
+2.** Sobel 算子 **-> 提取图像边缘
+![image](https://github.com/csnever/blog/assets/6031989/1e66c54e-e1ac-438d-b387-d1a9acc5783b)
+3. **双边滤波器** -> 保留明显边缘的特征情况下，针对内部纹理进行高度模糊处理
+![image](https://github.com/csnever/blog/assets/6031989/766c6be2-5a19-4a09-8c22-ef0dd1b05f0c)
+### 3.1.2 早期的人脸识别是怎样的？
+[我的归纳观点] 10年前传统的机器学习模型, 它们是人工做特征提取后再进行模型训练的方式，例如: 线性/逻辑回归, 朴素贝叶斯, 决策树, 随机森林, SVM, Booting家族(GBDT or Adaboost)。 举个例子，Haar特征(一类检测对称性的卷积核) 做人脸检测非常依赖对人脸对称性的特点理解，同时还需要辅助各种滤波器过滤阴影，敏感度等噪声因素，并且还需要针对图片局部关键信号区域做放大和缩小的处理，并且在这些不同scale的层次内撒下不同人工筛选的对称性相关的卷积核，然后让模型在样本空间中筛选出来最合适的解空间向量。<br>
+![image](https://github.com/csnever/blog/assets/6031989/6a1c6c18-9ff8-4340-974f-9895dc95ddd1)
+![image](https://github.com/csnever/blog/assets/6031989/bbf161fe-04e6-4a27-aff9-17f92fcd2a10)
+## 3.2 什么是神经网络(Neural Network) 
+### 3.2.1 基本概念
+**神经元的数学表达式定义**
+![image](https://github.com/csnever/blog/assets/6031989/2303c1a0-698b-40d5-a47d-2b2212f0e9af)
+- a1~an为输入向量X的各个分量
+- w1~wn为神经元各个突触的权重值(weight)
+- **b为偏置(bias)**
+- f为传递函数，通常为非线性函数。一般有traingd(),tansig(),hardlim()。以下默认为hardlim()
+- t为神经元输出
+**神经网络定义**
+基本的神经元网络形式，由有限个神经元构成，所有神经元的输入向量都是同一个向量。由于每一个神经元都会产生一个标量结果，所以单层神经元的输出是一个向量，向量的维数等于神经元的数目。<br>
+![image](https://github.com/csnever/blog/assets/6031989/d45831a4-a876-4f86-b3bd-617c4937e517)
+### 3.2.2 神经网络的背后思想特点
+[我的归纳观点]  神经网络模型认为人工提取特征的步骤是多余的，因为非常依赖算法工程师对于样本分布特性、领域建模和解空间的理解经验。人工筛选制造特征的过程会丢失大量的信号，因为每一个像素点都有可能对结果产生影响，谁也不能保证常见的haar特征枚举了全部的人脸特点，谁也不能保证尺度变化有没有丢失关键信号。唯有让所有像素点都参与决策计算，然后让模型计算出每个像素点对应的系数(可能大部分为0)。但是剩下的显著信号，就是这组样本空间中最显著的特征，这种方式比人工定义的Haar特征更靠谱。 因此诞生了BP神经网络的模型算法，因为其全连接的特性很像人类大脑神经元树突全连接的特性，因此命名为神经网络模型。在14年之前其他模型的学者所鄙视，认为其推理过程严重缺乏可解释性和数学的理性，全部依赖概率论，产出结果收敛性也不稳定，所以也被称为一把梭炼丹器，练出来的是神丹还是废丹完全看随机的效果。 当年由于算力的不足，备受各种鄙夷的指责。我曾经不止一次听到各个导师臭骂研究神经网络的学生。<br>
+![image](https://github.com/csnever/blog/assets/6031989/4b4e0566-d721-4144-9ebb-d5d8c0baf7c9)
+[我的归纳观点] 理论上神经网络模型层次越深效果越好，但是由于微分逼近的特性很有可能造成梯度消失(参考所有不可导的方式)从而让一个关键的神经元在前几层就失去了参数效果；也有一些不重要的神经元由于梯度的叠加，被放大的无数倍，最终成为了噪声点。一切的一切，都在Microsoft的 ResNet 残差神经网络模型提出后得到了有效的解决：引入了 残差块(residual block)的概念，可以绕过某一层计算，直接输入到下一层，避免了过多计算弱化或者过多叠加废信号。由模型在反向传播计算中选择是否绕过，有效的抑制了微分梯度下降法本身的梯度计算缺陷问题。<br>
+![image](https://github.com/csnever/blog/assets/6031989/253b037e-43d8-43eb-83f3-f4f62bc3b70a)
+
+## 3.3 卷积神经网络的特点
+### 3.3.1 传统神经网络的缺陷
+1. 图像需要处理的数据量太大，导致成本很高，效率很低。<br>
+2. 图像在数字化的过程中很难保留原有的特征，导致图像处理的准确率不高。例如下图的两个例子本质内容是一样的，但是进行数字化后却不一样。<br>
+![image](https://github.com/csnever/blog/assets/6031989/991eec6f-ad9d-45b5-9655-d33b0f3ca345)
+### 3.3.2 卷积的使用
+1.[**卷积层**] 突出局部特征. 例如如下卷积核的作用<br>
+![image](https://github.com/csnever/blog/assets/6031989/05ffb6af-b330-42c4-8076-58d659cb068c)
+2. [**池化层**] 降维: 1024 *1024 * RGB 3通道的 图形 被压缩成为 200像素的图像依然不影响视觉效果，狗还是狗、猫还是猫。<br>
+  1. 最大池化<br>
+  2. 平均池化<br>
+![image](https://github.com/csnever/blog/assets/6031989/028ffa46-e920-43b0-b5f6-c012e91f08ee)
+### 3.3.3 激活函数
+针对信号进行放大和过滤计算，如果一个卷积层的output是负值，那么它一定会影响模型的稳定性；如果它数量级过大，同样对下一层的系数影响巨大。所以每层计算后都需要使用激活函数判断output是否、如何进入下一层的计算。
+**ReLU家族激活函数:减少负数的影响**
+![image](https://github.com/csnever/blog/assets/6031989/ebdc4ef3-883e-4e2c-83a3-d38c50fdc375)
+**Sigmoid系列: 平滑、易于求导**
+![image](https://github.com/csnever/blog/assets/6031989/7f778fcb-920d-42a0-9331-42acd5d99119)
+### 3.3.4 Dropout
+训练过程中随机丢掉一定量的神经元，防止出现过拟合
+![image](https://github.com/csnever/blog/assets/6031989/ffee70bf-90de-42c9-bf01-d3319b02f521)
+
+# 4. 梯度下降法与反向传播过程
+## 4.1 基本概念
+我们已经了解了CNN网络的基本概念，接下来需要继续了解**正向传导**和**反向传播**概念<br>
+![image](https://github.com/csnever/blog/assets/6031989/97603a2d-a059-4aa0-964f-7efff131dcae)
+- **正向传导**: 输入的图片信号按照顺序通过神经网络的每一层，直到最后产生预测的结果，也称为**推理过程**。
+- **反向传播**: 误差信息从末端传递到输入端的过程。误差就是损失函数，由于末端直面预测的输出结果，因此梯度下降计算损失函数的过程也应该是从末端逐步往首端传递，直到到一层网络为止，也称之为**训练过程**。
+## 4.2 推理反向传播的计算全连接神经网络过程
+### 4.2.1 定义一个3层的单输入X, 单神经元Y的网络数学结构
+假设单变量网络输入为x, **Y1**, **Y2**为中间层, 输出层为**Y3**,  **E**为均方差损失函数, t为标签。中间存在**Y1**, **Y2**中间过程均为标准神经元函数, 并且已知整体的信号传导公式如下图所示，<br>
+![image](https://github.com/csnever/blog/assets/6031989/1dffcd81-133e-436d-a59d-858c0bd87d3e)
+已知数学要素如下:
+$`E=(Y3(x)-t)^2/2, Y3(x)=w_3*Y2(x)+b_3, Y2(x)=w_2 * Y1(x) + b_2, Y1(x)=w_1*x+b_1`$
+**E**真多推导过程中所有参数的**梯度矩阵**为:
+$`gradient=[\frac{\partial E}{\partial w_1}, \frac{\partial E}{\partial b_1}, \frac{\partial E}{\partial w_1}, \frac{\partial E}{\partial b_2}, \frac{\partial E}{\partial w_3}, \frac{\partial E}{\partial b_3}]`$
+
