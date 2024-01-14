@@ -216,19 +216,19 @@ $`gradient=[\frac{\partial E}{\partial w_1}, \frac{\partial E}{\partial b_1}, \f
 $`\frac{\partial E}{\partial w_3}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial w_3}=(Y3-t)\cdot \frac{\partial Y2}{\partial w_3}=(Y3-t)y_2`$<br>
 $`\frac{\partial E}{\partial b_3}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial b_3}=(Y3-t)\cdot \frac{\partial Y2}{\partial b_3}=Y3-t`$<br>
 2. 往前传播一层，进一步计算以**E**为结论推理倒数第3层参数[**w3,b3**]. 由于**Y1(x)** 不包含该参数, **Y3**包含, 因此求E针对[**w2,b2**]的偏导数时**Y1(x)**被视作常量, **Y3(x)** 需要进一步展开<br>
-$`\frac{\partial E}{\partial w_2}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial Y_2}\cdot\frac{\partial Y2}{\partial w_2}=(Y3-t)\cdot w_3\cdot Y1`$<br>
-$$\frac{\partial E}{\partial b_2}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial Y_2}\cdot\frac{\partial Y2}{\partial b_2}=(Y3-t)\cdot w_3$$<br>
+$`\frac{\partial E}{\partial w_2}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial Y_2}\cdot\frac{\partial Y2}{\partial w_2}=(Y3-t)\cdot w_3\cdot Y1`$ <br>
+$$\frac{\partial E}{\partial b_2}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial Y_2}\cdot\frac{\partial Y2}{\partial b_2}=(Y3-t)\cdot w_3`$ <br>
 3. 继续反向传播到第一层, 进一步计算以E为结论推理倒数第4层参数[**w1,b1**], 由于**Y3**包含**Y2**包含**Y1**包含[**w1,b1**]，因此需要全部展开<br>
 $`\frac{\partial E}{\partial w_1}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial Y_2}\cdot\frac{\partial Y2}{\partial Y_1}\cdot\frac{\partial Y1}{\partial w_1}=(Y3-t)\cdot w_3\cdot w_2 \cdot x`$<br>
 $`\frac{\partial E}{\partial b_1}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial Y_2}\cdot\frac{\partial Y2}{\partial Y_1}\cdot\frac{\partial Y1}{\partial b_1}=(Y3-t)\cdot w_3\cdot w_2 `$<br>
 ### 4.2.3 局部梯度与参数梯度
 **局部梯度**<br>
-只看 偏执值 [**b3,b2,b1**]的偏导数[**d3,d2,d1**] 可以发现**损失函数**是一层层往前传递并逐层放大，数学上看是这样的<br>
+只看 **偏执值 [b3,b2,b1]**的偏导数[**d3,d2,d1**] 可以发现**损失函数**是一层层往前传递并逐层放大，数学上看是这样的<br>
 $`\vec{d3}=\frac{\partial E}{\partial b_3}=Y3-t`$<br>
 $`\vec{d2}=\frac{\partial E}{\partial b_2}=(Y3-t)\cdot w_3`$ 此时 Y3-t 上层已经计算好 (损失比上层放大 w3倍)<br>
 $`\vec{d1}=\frac{\partial E}{\partial b_1}=(Y3-t)\cdot w_3\cdot w_2 `$ 此时 (Y3-t)*w3上层已经计算好 (损失比上层放大 w2倍)<br>
 因此从网络传导图上就相当于每一层把**损失函数**乘以对应的系数, 如下图所示<br>
-![image](https://github.com/csnever/blog/assets/6031989/c076811a-0843-45f6-a974-a05809ab2761)
+![image](https://github.com/csnever/blog/assets/6031989/c076811a-0843-45f6-a974-a05809ab2761)<br>
 由于偏导数[**d3,d2,d1**] 与原始输入**X**无关, 它们也被称之为局部梯度, 表达目标函数对于本层的输入信号的偏导数<br>
 **参数梯度**
 当**局部梯度**计算完毕后，很容易根据输入**X**计算推理出[**w3,w2,w1**] 的偏导数，称之为**参数梯度**
@@ -241,9 +241,9 @@ $`w_2^{(k+1)} = w_2^{(k)}-α \frac{\partial E}{\partial w_2}`$<br>
 $`b_2^{(k+1)} = b_2^{(k)}-α \frac{\partial E}{\partial b_2}`$<br>
 $`w_1^{(k+1)} = w_1^{(k)}-α \frac{\partial E}{\partial w_1}`$<br>
 $`b_1^{(k+1)} = b_1^{(k)}-α \frac{\partial E}{\partial b_1}`$<br>
-至此，我们已经完整的推理了一个单**X**输入的3层神经网络的整体模型求解过程。<br>
+至此，我们已经完整的推理了一个**单X输入**的3层神经网络的整体模型求解过程。<br>
 ### 4.2.5 扩展X为矩阵, Y1为5个神经元的BP神经网络后的表达式
-如果把输入**X**扩展成4*4的矩阵后, 第一层 **X->Y1** 的计算表达式为:
+如果把输入**X**扩展成4*4的矩阵后, 第一层 **X->Y1** 的计算表达式为:<br>
 $`Y1(x)=\vec{w_1}*\vec{x}+\vec{b_1} `$<br>
 $`\vec{x}=\begin{bmatrix}
 x_{1} & x_{2} & x_{3} & x_{4}\\
