@@ -64,7 +64,7 @@ $`\nabla Loss = 2*\frac{1}{2}\sum\limits_{i=1}^N d(f(x_i) - y_i)$$ 其中i为样
   因为$`f(x)=a_0 + a_1x`$<br>
   所以Loss的梯度可以展开为分别针对a0和a1的梯度公式:<br>
   $`\frac{\partial}{\partial a_0} Loss = \sum\limits_{i=1}^N (f(x_i) - y_i)\frac{\partial f(x_i)}{\partial a_0}= \sum\limits_{i=1}^N (f(x_i) - y_i)`$ <br>
-  $$\frac{\partial}{\partial a_1} Loss = \sum\limits_{i=1}^N (f(x_i) - y_i)\frac{\partial f(x_i)}{\partial a_1}= \sum\limits_{i=1}^N (f(x_i) - y_i)x_i`$ <br>
+  $`\frac{\partial}{\partial a_1} Loss = \sum\limits_{i=1}^N (f(x_i) - y_i)\frac{\partial f(x_i)}{\partial a_1}= \sum\limits_{i=1}^N (f(x_i) - y_i)x_i`$ <br>
 3. 引入迭代次数k, 每一次迭代a0, a1都会向着梯度的反方向前进一小步α<br>
 $`a_0^{(k+1)} = a_0^{(k)}-α \frac{\partial}{\partial a_0} Loss =  a_0^{(k)}-α\sum\limits_{i=1}^N (f(x_i) - y_i) = a_0^{(k)}-α\sum\limits_{i=1}^N (a_0^k + a_1^k x_i - y_i)`$<br>
 $`a_1^{(k+1)} = a_1^{(k)}-α \frac{\partial}{\partial a_0} Loss =  a_0^{(k)}-α\sum\limits_{i=1}^N (f(x_i) - y_i)x_i= a_0^{(k)}-α\sum\limits_{i=1}^N (a_0^k + a_1^k x_i - y_i)x_i`$<br>
@@ -139,13 +139,13 @@ for i in range(max_iterations):
 ### 2.2.5 梯度下降法优化方案
 详见：https://blog.csdn.net/weixin_44388679/article/details/102688964<br>
 ![image](https://github.com/csnever/blog/assets/6031989/c60abf09-b7c0-443f-a09b-529d1bc106b4) <br>
-![image](https://github.com/csnever/blog/assets/6031989/65845039-a10d-4784-90c5-2beb69711478) 
+![image](https://github.com/csnever/blog/assets/6031989/65845039-a10d-4784-90c5-2beb69711478) <br>
 # 3. CNN介绍
 ## 3.1 什么是卷积(Convolution)
 [简易说明] 针对信号的一个叠加计算，使得输出的结果更加平整和容易理解，最早是用来对雷达波进行噪声过滤。在图形图像处理中，使用离散卷积计算叠加使得生成一个新的图片。离散卷积的计算公式如下: <br>
 $`y[n]=\sum\limits_{i=0}^nP_i*Conv(n) =\sum\limits_{i=0}^n[P_i*Conv(i)]`$ 其中 Conv(n) 为卷积核, P为像素pixel, P(i)为第i个像素, Conv(i)为卷积核的第i个元素.
 **卷积计算的过程展示**
-![image](https://github.com/csnever/blog/assets/6031989/ec6b5ca7-bad9-4515-86c6-3d80fe69a6ad)
+![image](https://github.com/csnever/blog/assets/6031989/ec6b5ca7-bad9-4515-86c6-3d80fe69a6ad) <br>
 ### 3.1.1 常见的卷积核 以及 滤波后的效果 介绍
 1. **均值滤波器 **& **高斯滤波器** -> 消除图像噪声点
 ![image](https://github.com/csnever/blog/assets/6031989/80634264-7f34-44e3-84c4-afa37e1ff7b4)
@@ -215,9 +215,9 @@ $`gradient=[\frac{\partial E}{\partial w_1}, \frac{\partial E}{\partial b_1}, \f
 1. 首先计算最后一层, 以**E**为结论推理倒数第2层的参数[**w3,b3**]. 由于Y1(x), Y2(x) 不包含该参数，因此求E针对[**w3,b3**]的偏导数时**Y1(x),Y2(x)**被视作常量<br>
 $`\frac{\partial E}{\partial w_3}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial w_3}=(Y3-t)\cdot \frac{\partial Y2}{\partial w_3}=(Y3-t)y_2`$<br>
 $`\frac{\partial E}{\partial b_3}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial b_3}=(Y3-t)\cdot \frac{\partial Y2}{\partial b_3}=Y3-t`$<br>
-2. 往前传播一层，进一步计算以**E**为结论推理倒数第3层参数[**w3,b3**]. 由于**Y1(x)** 不包含该参数, **Y3**包含, 因此求E针对[**w2,b2**]的偏导数时**Y1(x)**被视作常量, **Y3(x)** 需要进一步展开<br>
+2. 往前传播一层，进一步计算以**E**为结论推理倒数第3层参数[**w3,b3**]. 由于**Y1(x)** 不包含该参数, **Y3**包含, 因此求E针对[**w2,b2**]的偏导数时Y1(x)被视作常量, **Y3(x)** 需要进一步展开<br>
 $`\frac{\partial E}{\partial w_2}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial Y_2}\cdot\frac{\partial Y2}{\partial w_2}=(Y3-t)\cdot w_3\cdot Y1`$ <br>
-$$\frac{\partial E}{\partial b_2}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial Y_2}\cdot\frac{\partial Y2}{\partial b_2}=(Y3-t)\cdot w_3`$ <br>
+$`\frac{\partial E}{\partial b_2}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial Y_2}\cdot\frac{\partial Y2}{\partial b_2}=(Y3-t)\cdot w_3`$ <br>
 3. 继续反向传播到第一层, 进一步计算以E为结论推理倒数第4层参数[**w1,b1**], 由于**Y3**包含**Y2**包含**Y1**包含[**w1,b1**]，因此需要全部展开<br>
 $`\frac{\partial E}{\partial w_1}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial Y_2}\cdot\frac{\partial Y2}{\partial Y_1}\cdot\frac{\partial Y1}{\partial w_1}=(Y3-t)\cdot w_3\cdot w_2 \cdot x`$<br>
 $`\frac{\partial E}{\partial b_1}=\frac{\partial E}{\partial Y3}\cdot\frac{\partial Y3}{\partial Y_2}\cdot\frac{\partial Y2}{\partial Y_1}\cdot\frac{\partial Y1}{\partial b_1}=(Y3-t)\cdot w_3\cdot w_2 `$<br>
@@ -372,7 +372,7 @@ w_{1} & w_{2} & & \cdot \cdot \cdot w_{27}
 - 单次神经元进行卷积的计算参数向量w为 3*3 *64 = 576个, 局部参数b为1个 <br>
 - 整体输出结果个数为224 * 224 = 50176, 参数向量 W = 50176 * 576= 28901376个; b=576个 <br>
 - Conv2 深度为64,  卷积核 [3*3 *64] 有64个变种，每一个都需要进行一次上述权重计算，因此最终参数量为W=28901376 * 64 = 18.4亿个, b=576*64=36864个 <br>
-4.3 使用Keras 语法搭建 VGG16 模型
+## 4.3 使用Keras 语法搭建 VGG16 模型
 ```Python
  # Block 1
     x = Conv2D(64, (3, 3), activation='relu', padding='same', name='block1_conv1')(img_input)
