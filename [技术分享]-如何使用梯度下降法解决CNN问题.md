@@ -140,14 +140,14 @@ for i in range(max_iterations):
 ```
 ### 2.2.5 梯度下降法优化方案
 详见：https://blog.csdn.net/weixin_44388679/article/details/102688964<br>
-![image](https://github.com/csnever/blog/assets/6031989/c60abf09-b7c0-443f-a09b-529d1bc106b4) <br>
-![image](https://github.com/csnever/blog/assets/6031989/65845039-a10d-4784-90c5-2beb69711478) <br>
+![梯度下降法](https://github.com/csnever/blog/assets/6031989/5bd7b375-80da-4592-bd72-7bfcf3472e76) <br>
+![梯度下降法2](https://github.com/csnever/blog/assets/6031989/794f02b7-a065-4222-84d3-1fa53624dca8) <br>
 # 3. CNN介绍
 ## 3.1 什么是卷积(Convolution)
 [简易说明] 针对信号的一个叠加计算，使得输出的结果更加平整和容易理解，最早是用来对雷达波进行噪声过滤。在图形图像处理中，使用离散卷积计算叠加使得生成一个新的图片。离散卷积的计算公式如下: <br>
 $`y[n]=\sum\limits_{i=0}^nP_i*Conv(n) =\sum\limits_{i=0}^n[P_i*Conv(i)]`$ 其中 Conv(n) 为卷积核, P为像素pixel, P(i)为第i个像素, Conv(i)为卷积核的第i个元素.
 **卷积计算的过程展示**
-![image](https://github.com/csnever/blog/assets/6031989/ec6b5ca7-bad9-4515-86c6-3d80fe69a6ad) <br>
+![卷积计算原理](https://github.com/csnever/blog/assets/6031989/2dc6df9b-dda3-40cf-9566-bedc2b5cf2d5)
 ### 3.1.1 常见的卷积核 以及 滤波后的效果 介绍
 1. **均值滤波器 **& **高斯滤波器** -> 消除图像噪声点
 ![image](https://github.com/csnever/blog/assets/6031989/80634264-7f34-44e3-84c4-afa37e1ff7b4)
@@ -184,11 +184,12 @@ $`y[n]=\sum\limits_{i=0}^nP_i*Conv(n) =\sum\limits_{i=0}^n[P_i*Conv(i)]`$ 其中
 ![image](https://github.com/csnever/blog/assets/6031989/991eec6f-ad9d-45b5-9655-d33b0f3ca345)
 ### 3.3.2 卷积的使用
 1.[**卷积层**] 突出局部特征. 例如如下卷积核的作用<br>
-![image](https://github.com/csnever/blog/assets/6031989/05ffb6af-b330-42c4-8076-58d659cb068c)
-2. [**池化层**] 降维: 1024 *1024 * RGB 3通道的 图形 被压缩成为 200像素的图像依然不影响视觉效果，狗还是狗、猫还是猫。<br>
+![卷积计算](https://github.com/csnever/blog/assets/6031989/bec7a9b4-96b6-4349-92a5-1de6991917ae) <br>
+
+2.[**池化层**] 降维: 1024 *1024 * RGB 3通道的 图形 被压缩成为 200像素的图像依然不影响视觉效果，狗还是狗、猫还是猫。<br>
   1. 最大池化<br>
   2. 平均池化<br>
-![image](https://github.com/csnever/blog/assets/6031989/028ffa46-e920-43b0-b5f6-c012e91f08ee)
+![池化层](https://github.com/csnever/blog/assets/6031989/8033bd47-ce0a-48a7-95eb-8f589a668cc1)
 ### 3.3.3 激活函数
 针对信号进行放大和过滤计算，如果一个卷积层的output是负值，那么它一定会影响模型的稳定性；如果它数量级过大，同样对下一层的系数影响巨大。所以每层计算后都需要使用激活函数判断output是否、如何进入下一层的计算。
 **ReLU家族激活函数:减少负数的影响**
