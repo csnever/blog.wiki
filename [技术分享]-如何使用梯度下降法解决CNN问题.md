@@ -524,7 +524,3 @@ with tf.compat.v1.Session() as sess:
 ![image](https://github.com/csnever/blog/assets/6031989/4b5c692b-b0b8-41ba-94df-850dc4e5d1c3) <br>
 
 
-
-![image](https://github.com/csnever/blog/assets/6031989/a67f7435-d8f2-44a2-9d1e-7b6a308f6851)
-
-
